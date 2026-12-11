@@ -42,10 +42,19 @@ runs:
         Click the link below:
         EOF
 
+        # print the CLI's login instructions (URL and code) once they are complete;
+        # don't grep for a specific URL format, AWS changes it (formerly ?user_code=,
+        # now https://<region>.signin.aws/platform/authorize?request_uri=...)
+        printed=false
         while [ -n "$(ps -p ${pid} -o pid=)" ]; do
-          cat login-output.txt | grep "?user_code=" || true
+          if [ "$printed" = false ] && grep -q "https://" login-output.txt; then
+            sleep 2
+            cat login-output.txt
+            printed=true
+          fi
           sleep 5
         done
+        [ "$printed" = true ] || cat login-output.txt
 
         ACCESS_TOKEN=$(jq -r '. | select(.accessToken != null) | .accessToken' ${HOME}/.aws/sso/cache/*.json)
 
