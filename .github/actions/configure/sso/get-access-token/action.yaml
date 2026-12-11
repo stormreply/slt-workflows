@@ -29,7 +29,9 @@ runs:
         sso_start_url=https://${{ inputs.access_domain }}.awsapps.com/start/#
         EOF
 
-        aws sso login --no-browser > login-output.txt &
+        # AWS CLI >= 2.22 defaults to the PKCE authorization code flow, which redirects
+        # to localhost and prints no user_code link; force the device code flow instead
+        aws sso login --no-browser --use-device-code > login-output.txt &
 
         pid=$!
         while [ ! -f login-output.txt ]; do
