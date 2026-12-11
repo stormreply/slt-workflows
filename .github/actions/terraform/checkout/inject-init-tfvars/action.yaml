@@ -11,6 +11,7 @@ runs:
         cat << EOF >> init.tfvars
         backend_bucket = "${{ env.BACKEND_BUCKET }}"
         oidc_principal = "${{ github.repository_owner }}"
+        oidc_principal_id = "${{ github.repository_owner_id }}"
         EOF
         echo "init.tfvars:"
         cat init.tfvars
